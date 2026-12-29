@@ -26,12 +26,13 @@ between('<div class="row">\n  <label class="file">', '<details>', '''<div class=
   <button id="mute" aria-pressed="false">Mute</button>
   <button id="pause" aria-pressed="false">Pause</button>
   <button id="full">Full screen</button>
+  <button id="power">Start over</button>
   <a href="queens-puzzle.a26" download>Download the cartridge</a>
 </div>
 <div hidden>
   <input type="file" id="file"><button id="bw"></button><button id="left"></button><button id="right"></button>
   <select id="controller"><option value="0"></option></select><select id="region"><option value="-1"></option></select>
-  <select id="mapper"></select><button id="blend" aria-pressed="false"></button><button id="power"></button>
+  <select id="mapper"></select><button id="blend" aria-pressed="false"></button>
 </div>
 <details open>''')
 between("<summary>Keys and files</summary>", "</details>", '''<summary>How to play</summary>
@@ -40,9 +41,10 @@ between("<summary>Keys and files</summary>", "</details>", '''<summary>How to pl
     <tr><th>Move the cursor</th><td>The arrow keys. It goes round the edges. A gamepad or a touch screen works too; the red button is Space.</td></tr>
     <tr><th>Put a queen down</th><td>Space. On a queen, it picks her up again. If a square is no good, the queen who can get there blinks.</td></tr>
     <tr><th>Marks</th><td>A square with its middle turned inside out is one that some queen can already get to.</td></tr>
-    <tr><th>Along the top</th><td>Queens on the board, then ways found. The first turns red when there is nowhere left to go. When all eight are down, the second is green for a new way and grey for one ye had already. They are forgotten when the page closes.</td></tr>
+    <tr><th>Along the top</th><td>Queens on the board, then ways found. The first turns red when there is nowhere left to go. When all eight are down, the second is green for a new way and grey for one ye had already.</td></tr>
     <tr><th>Select</th><td>1. Hide the marks, or show them.</td></tr>
     <tr><th>Reset</th><td>2. Clear the board.</td></tr>
+    <tr><th>Saving</th><td>This browser keeps your place when the page closes. Start over wipes it, ways found too.</td></tr>
     <tr><th>Other keys</th><td>P pause, M mute, F full screen</td></tr>
   </table>
 </details>''')
@@ -61,6 +63,7 @@ rom = docs / "queens-puzzle.a26"
 build = hashlib.sha1(b"".join((docs / f).read_bytes() for f in ("vcs.wasm", "odin.js", "queens-puzzle.a26"))).hexdigest()[:10]
 page, n = re.subn(r'(odin\.js|vcs\.wasm)\?v=\w+', rf"\1?v={build}", page)
 assert n == 2, "the emulator's page has changed: its file links"
+swap("const SAVE = null;", f'const SAVE = {{ key: "vcs:queens-puzzle", rom: "{hashlib.sha1(rom.read_bytes()).hexdigest()[:10]}" }};')
 between("  vcs = mem.exports;\n", "\n  requestAnimationFrame", f'''  vcs = mem.exports;
   return fetch("queens-puzzle.a26?v={build}");
 }}).then((r) => {{
@@ -68,6 +71,7 @@ between("  vcs = mem.exports;\n", "\n  requestAnimationFrame", f'''  vcs = mem.e
   return r.arrayBuffer();
 }}).then((b) => {{
   insert(new Uint8Array(b), "Queen's Puzzle");
+  restore();
   requestAnimationFrame''')
 swap('say("The emulator could not load.", true)', 'say("The game could not load. Try reloading the page.", true)')
 (docs / "index.html").write_text(page)

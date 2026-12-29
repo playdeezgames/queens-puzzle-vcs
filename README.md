@@ -26,6 +26,6 @@ Needs the `vcs-emulator` and `queens-puzzle-of-splorr` repos next to this one.
 
 ## Different from the original
 
-- Ways found are forgotten when the power goes off, and there is no picture of them.
+- Ways found are forgotten when the power goes off (the web page saves the whole machine, so there they last). There is no picture of them.
 - With all eight down, the button clears the board. The original lets ye pick one up and carry on.
 - It has sounds. The original is silent.
